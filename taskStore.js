@@ -15,4 +15,12 @@ function createTask({title, description, status}) {
     return task;
 }
 
-module.exports = {tasks, createTask };
+function getAllTasks() {
+    return tasks;
+}
+
+function getTaskById(id) {
+    return tasks.find((t) => t.id === id) || null;
+}
+
+module.exports = { createTask, getAllTasks, getTaskById };
