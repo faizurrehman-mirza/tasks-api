@@ -1,26 +1,43 @@
 let tasks = [];
 let nextId = 1;
 
-function createTask({title, description, status}) {
-    const task = {
-        id : nextId,
-        title: title.trim(),
-        description: description.trim(),
-        status: status || 'pending',
-        createdAt : new Date().toISOString()
-
-    }
-    tasks.push(task);
-    nextId++;
-    return task;
+function createTask({ title, description, status }) {
+  const task = {
+	id: nextId,
+	title: title.trim(),
+	description: description.trim(),
+	status: status || "pending",
+	createdAt: new Date().toISOString(),
+  };
+  tasks.push(task);
+  nextId++;
+  return task;
 }
 
 function getAllTasks() {
-    return tasks;
+  return tasks;
 }
 
 function getTaskById(id) {
-    return tasks.find((t) => t.id === id) || null;
+  return tasks.find((t) => t.id === id) || null;
 }
 
-module.exports = { createTask, getAllTasks, getTaskById };
+function updateTask(id, { title, description, status }) {
+  const task = tasks.find((t) => t.id === id);
+  if (!task) return null;
+
+  task.title = title.trim();
+  task.description = description.trim();
+  task.status = status;
+
+  return task;
+}
+
+function deleteTask(id) {
+  const index = tasks.findIndex((t) => t.id === id);
+  if (index === -1) return null;
+
+  return tasks.splice(index, 1)[0];
+}
+
+module.exports = { createTask, getAllTasks, getTaskById, deleteTask, updateTask };
