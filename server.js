@@ -6,6 +6,7 @@ const {
   getTaskById,
   deleteTask,
   updateTask,
+  getTasksPage,
 } = require("./taskStore");
 const { validateTask } = require("./validation");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
@@ -18,6 +19,14 @@ function parseId(raw) {
   if (!/^\d+$/.test(raw)) return null;
   const id = Number(raw);
   return id > 0 ? id : null;
+}
+
+function parseQueryInt(raw, { default: def, max = Infinity } = {}) {
+  if (raw === undefined) return def;
+  if (!/^\d+$/.test(raw)) return null;
+  const num = Number(raw);
+  if (num < 1 || num > max) return null;
+  return num;
 }
 
 app.get("/", (req, res) => {
@@ -41,7 +50,27 @@ app.post("/tasks", (req, res) => {
 
 // GET: tasks
 app.get("/tasks", (req, res) => {
-  res.status(200).json(getAllTasks());
+  const page = parseQueryInt(req.query.page, { default: 1 });
+  const limit = parseQueryInt(req.query.limit, { default: 10, max: 100 });
+
+  if (page === null)
+    return res.status(400).json({ error: "page must be a positive integer" });
+  if (limit === null)
+    return res
+      .status(400)
+      .json({ error: "limit must be a positive integer (max 100)" });
+
+  const { items, total } = getTasksPage({ page, limit });
+
+  res.json({
+    data: items,
+    meta: {
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    },
+  });
 });
 
 // GET: tasks/id

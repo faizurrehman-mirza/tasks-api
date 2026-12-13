@@ -3,12 +3,12 @@ let nextId = 1;
 
 function createTask({ title, description, status }) {
   const task = {
-	id: nextId,
-	title: title.trim(),
-	description: description.trim(),
-	status: status || "pending",
-	createdAt: new Date().toISOString(),
-  updatedAt : new Date().toISOString(),
+    id: nextId,
+    title: title.trim(),
+    description: description.trim(),
+    status: status || "pending",
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   };
   tasks.push(task);
   nextId++;
@@ -16,7 +16,7 @@ function createTask({ title, description, status }) {
 }
 
 function getAllTasks() {
-  return tasks;
+  return [...tasks];
 }
 
 function getTaskById(id) {
@@ -30,7 +30,6 @@ function updateTask(id, { title, description, status }) {
   task.title = title.trim();
   task.description = description.trim();
   if (status !== undefined) task.status = status;
-  
 
   return task;
 }
@@ -42,4 +41,18 @@ function deleteTask(id) {
   return tasks.splice(index, 1)[0];
 }
 
-module.exports = { createTask, getAllTasks, getTaskById, deleteTask, updateTask };
+function getTasksPage({ page, limit }) {
+  const total = tasks.length;
+  const start = (page - 1) * limit;
+  const items = tasks.slice(start, start + limit);
+
+  return { items, total };
+}
+module.exports = {
+  createTask,
+  getAllTasks,
+  getTaskById,
+  deleteTask,
+  updateTask,
+  getTasksPage,
+};
