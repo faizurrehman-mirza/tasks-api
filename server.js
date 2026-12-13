@@ -8,6 +8,7 @@ const {
   updateTask,
 } = require("./taskStore");
 const { validateTask } = require("./validation");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 
@@ -64,7 +65,7 @@ app.get("/tasks/:id", (req, res) => {
 app.put("/tasks/:id", (req, res) => {
   const id = parseId(req.params.id);
   if (id === null)
-    res.status(400).json({ error: "id must be positive integer" });
+    return res.status(400).json({ error: "id must be positive integer" });
 
   const error = validateTask(req.body);
   if (error) return res.status(400).json({ error });
@@ -73,6 +74,7 @@ app.put("/tasks/:id", (req, res) => {
     title: req.body.title,
     description: req.body.description,
     status: req.body.status,
+    updatedAt: new Date().toISOString(),
   });
 
   if (!task) return res.status(404).json({ error: "task not found" });
@@ -84,13 +86,18 @@ app.put("/tasks/:id", (req, res) => {
 app.delete("/tasks/:id", (req, res) => {
   const id = parseId(req.params.id);
   if (id === null)
-    res.status(400).json({ error: "id must be positive integer" });
+    return res.status(400).json({ error: "id must be positive integer" });
 
   const task = deleteTask(id);
   if (!task) return res.status(404).json({ error: "task not found" });
 
   return res.status(204).send();
 });
+
+app.use(notFound);
+
+app.use(errorHandler);
+
 app.listen(process.env.PORT || 3000, () => {
   console.log(`server running on port ${process.env.PORT || 3000}`);
 });

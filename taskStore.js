@@ -8,6 +8,7 @@ function createTask({ title, description, status }) {
 	description: description.trim(),
 	status: status || "pending",
 	createdAt: new Date().toISOString(),
+  updatedAt : new Date().toISOString(),
   };
   tasks.push(task);
   nextId++;
@@ -28,7 +29,8 @@ function updateTask(id, { title, description, status }) {
 
   task.title = title.trim();
   task.description = description.trim();
-  task.status = status;
+  if (status !== undefined) task.status = status;
+  
 
   return task;
 }
