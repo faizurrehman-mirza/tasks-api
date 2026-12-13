@@ -41,10 +41,14 @@ function deleteTask(id) {
   return tasks.splice(index, 1)[0];
 }
 
-function getTasksPage({ page, limit }) {
-  const total = tasks.length;
+function getTasksPage({ page, limit, status }) {
+  let filtered = tasks;
+  if(status){
+    filtered = filtered.filter((t) => t.status === status)
+  }
+  const total = filtered.length;
   const start = (page - 1) * limit;
-  const items = tasks.slice(start, start + limit);
+  const items = filtered.slice(start, start + limit);
 
   return { items, total };
 }

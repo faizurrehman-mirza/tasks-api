@@ -8,7 +8,7 @@ const {
   updateTask,
   getTasksPage,
 } = require("./taskStore");
-const { validateTask } = require("./validation");
+const { validateTask,VALID_STATUSES } = require("./validation");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
@@ -60,7 +60,23 @@ app.get("/tasks", (req, res) => {
       .status(400)
       .json({ error: "limit must be a positive integer (max 100)" });
 
-  const { items, total } = getTasksPage({ page, limit });
+  // status filtering
+  let status;
+  if (req.query.status !== undefined) {
+    if (typeof req.query.status !== "string") {
+      return res
+        .status(400)
+        .json({ error: `status must be one of: ${VALID_STATUSES.join(", ")}` });
+    }
+    if (!VALID_STATUSES.includes(req.query.status)) {
+      return res
+        .status(400)
+        .json({ error: `status must be one of: ${VALID_STATUSES.join(", ")}` });
+    }
+    status = req.query.status;
+  }
+
+  const { items, total } = getTasksPage({ page, limit, status });
 
   res.json({
     data: items,
