@@ -30,6 +30,7 @@ function updateTask(id, { title, description, status }) {
   task.title = title.trim();
   task.description = description.trim();
   if (status !== undefined) task.status = status;
+  task.updateTask = new Date().toISOString();
 
   return task;
 }
@@ -41,14 +42,39 @@ function deleteTask(id) {
   return tasks.splice(index, 1)[0];
 }
 
-function getTasksPage({ page, limit, status }) {
+function getTasksPage({ page, limit, status, search, sortBy, order }) {
   let filtered = tasks;
-  if(status){
-    filtered = filtered.filter((t) => t.status === status)
+  if (status) {
+    filtered = filtered.filter((t) => t.status === status);
   }
+
+  if (search) {
+    const q = search.toLowerCase();
+    filtered = filtered.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        t.description.toLowerCase().includes(q),
+    );
+  }
+
+  
+  const sorted = [...filtered].sort((a, b) => {
+    let cmp;
+    if (sortBy === 'id') {
+      cmp = a.id - b.id;
+    } else {
+      cmp = String(a[sortBy]).localeCompare(String(b[sortBy]));
+    }
+
+    
+    if (cmp === 0) cmp = a.id - b.id;
+
+    return order === 'desc' ? -cmp : cmp;
+  });
+  
   const total = filtered.length;
   const start = (page - 1) * limit;
-  const items = filtered.slice(start, start + limit);
+  const items = sorted.slice(start, start + limit);
 
   return { items, total };
 }

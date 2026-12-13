@@ -8,7 +8,7 @@ const {
   updateTask,
   getTasksPage,
 } = require("./taskStore");
-const { validateTask,VALID_STATUSES } = require("./validation");
+const { validateTask, VALID_STATUSES } = require("./validation");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
@@ -52,6 +52,7 @@ app.post("/tasks", (req, res) => {
 app.get("/tasks", (req, res) => {
   const page = parseQueryInt(req.query.page, { default: 1 });
   const limit = parseQueryInt(req.query.limit, { default: 10, max: 100 });
+  const SORTABLE_FIELDS = ["id", "title", "status", "createdAt", "updatedAt"];
 
   if (page === null)
     return res.status(400).json({ error: "page must be a positive integer" });
@@ -76,7 +77,42 @@ app.get("/tasks", (req, res) => {
     status = req.query.status;
   }
 
-  const { items, total } = getTasksPage({ page, limit, status });
+  // search filter
+  let search;
+  if (req.query.search !== undefined) {
+    if (typeof req.query.search !== "string") {
+      return res.status(400).json({ error: "search must be a string" });
+    }
+    search = req.query.search.trim();
+    if (search === "") search = undefined; // if empty it will be no search
+  }
+  // sorting by
+  let sortBy = "id";
+  if (req.query.sortBy !== undefined) {
+    if (
+      typeof req.query.sortBy !== "string" ||
+      !SORTABLE_FIELDS.includes(req.query.sortBy)
+    ) {
+      return res.status(400).json({
+        error: `sortBy must be one of: ${SORTABLE_FIELDS.join(", ")}`,
+      });
+    }
+    sortBy = req.query.sortBy;
+  }
+
+  // order of sorting
+  let order = "asc";
+  if (req.query.order !== undefined) {
+    if (
+      typeof req.query.order !== "string" ||
+      !["asc", "desc"].includes(req.query.order)
+    ) {
+      return res.status(400).json({ error: 'order must be "asc" or "desc"' });
+    }
+    order = req.query.order;
+  }
+
+  const { items, total } = getTasksPage({ page, limit, status, search, sortBy, order });
 
   res.json({
     data: items,
@@ -119,7 +155,6 @@ app.put("/tasks/:id", (req, res) => {
     title: req.body.title,
     description: req.body.description,
     status: req.body.status,
-    updatedAt: new Date().toISOString(),
   });
 
   if (!task) return res.status(404).json({ error: "task not found" });
